@@ -1,0 +1,12 @@
+version: 1
+areas:
+  product:
+    owners: ["@me2resh"]
+    sign-in: github
+  design:
+    owners: ["@me2resh"]
+    sign-in: github
+rules:
+  owners-may-approve-own-request: true
+  reminder-after-days: 1
+  digest-hour-utc: 20
