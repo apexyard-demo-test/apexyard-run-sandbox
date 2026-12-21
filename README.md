@@ -6,3 +6,5 @@ A small public test app for ApexYard hosted runs on staging. It holds no real da
 - `npm test` runs the unit tests.
 
 The page adds two numbers through `GET /api/sum?a=<n>&b=<n>`.
+
+This repository is a test fixture. Pull requests from the ApexYard team on it are tests and can close without a merge.
