@@ -16,6 +16,15 @@
       <button type="submit">Add</button>
     </form>
     <p id="result" role="status" aria-live="polite"></p>
+    <h2>Divide two numbers</h2>
+    <form id="divide-form">
+      <label for="da">First number</label>
+      <input id="da" name="a" inputmode="decimal" required>
+      <label for="db">Second number</label>
+      <input id="db" name="b" inputmode="decimal" required>
+      <button type="submit">Divide</button>
+    </form>
+    <p id="divide-result" role="status" aria-live="polite"></p>
   </main>
   <script>
     document.getElementById('sum-form').addEventListener('submit', async (event) => {
@@ -25,6 +34,14 @@
       const response = await fetch(`/api/sum?a=${a}&b=${b}`);
       const body = await response.json();
       document.getElementById('result').textContent = response.ok ? `Result: ${body.result}` : body.error;
+    });
+    document.getElementById('divide-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const a = encodeURIComponent(document.getElementById('da').value);
+      const b = encodeURIComponent(document.getElementById('db').value);
+      const response = await fetch(`/api/divide?a=${a}&b=${b}`);
+      const body = await response.json();
+      document.getElementById('divide-result').textContent = response.ok ? `Result: ${body.result}` : body.error;
     });
   </script>
 </body>
