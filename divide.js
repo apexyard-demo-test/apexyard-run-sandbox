@@ -10,6 +10,11 @@ export function divide(a, b) {
     return { error: 'a and b must be numbers' };
   }
   if (y === 0) return { error: 'Cannot divide by zero' };
-  const rounded = Math.round((x / y + Number.EPSILON) * 100) / 100;
+  const q = x / y;
+  if (!Number.isFinite(q)) return { error: 'a and b must be numbers' };
+  // Above 2^52 every double is a whole number, so rounding is a no-op and
+  // multiplying by 100 could overflow to Infinity.
+  if (Math.abs(q) >= 2 ** 52) return { result: q };
+  const rounded = Math.round((q + Number.EPSILON) * 100) / 100;
   return { result: rounded === 0 ? 0 : rounded };
 }

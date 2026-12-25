@@ -25,3 +25,8 @@ test('refuses an input that is not a number', () => {
   assert.deepEqual(divide('', '2'), { error: 'a and b must be numbers' });
   assert.deepEqual(divide('2', ''), { error: 'a and b must be numbers' });
 });
+
+test('does not overflow when the quotient is very large', () => {
+  assert.deepEqual(divide('1e307', '1'), { result: 1e307 });
+  assert.deepEqual(divide('1e308', '0.1'), { error: 'a and b must be numbers' });
+});
