@@ -76,6 +76,7 @@ async function submitDivideForm(a, b) {
     db: { value: b },
     'divide-result': { textContent: '' },
     'sum-form': { addEventListener() {} },
+    'multiply-form': { addEventListener() {} },
   };
   let onSubmit;
   elements['divide-form'] = {
@@ -103,4 +104,49 @@ test('divide form shows the error for division by zero', async () => {
 
 test('divide form shows the error for bad input', async () => {
   assert.equal(await submitDivideForm('x', '2'), 'a and b must be numbers');
+});
+
+test('GET /api/multiply multiplies two numbers with status 200', async () => {
+  assert.deepEqual(await get('/api/multiply?a=6&b=7'), { status: 200, body: { result: 42 } });
+});
+
+test('GET /api/multiply with bad, empty or too large input returns 400', async () => {
+  const expected = { status: 400, body: { error: 'a and b must be numbers' } };
+  assert.deepEqual(await get('/api/multiply?a=abc&b=7'), expected);
+  assert.deepEqual(await get('/api/multiply?a=&b=7'), expected);
+  assert.deepEqual(await get('/api/multiply?a=1e200&b=1e200'), expected);
+});
+
+async function submitMultiplyForm(a, b) {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const elements = {
+    ma: { value: a },
+    mb: { value: b },
+    'multiply-result': { textContent: '' },
+    'sum-form': { addEventListener() {} },
+    'divide-form': { addEventListener() {} },
+  };
+  let onSubmit;
+  elements['multiply-form'] = {
+    addEventListener(type, handler) {
+      if (type === 'submit') onSubmit = handler;
+    },
+  };
+  const context = {
+    document: { getElementById: (id) => elements[id] },
+    fetch: (path) => fetch(base + path),
+    encodeURIComponent,
+  };
+  vm.runInNewContext(script, context);
+  await onSubmit({ preventDefault() {} });
+  return elements['multiply-result'].textContent;
+}
+
+test('multiply form shows the result', async () => {
+  assert.equal(await submitMultiplyForm('6', '7'), 'Result: 42');
+});
+
+test('multiply form shows the error for bad input', async () => {
+  assert.equal(await submitMultiplyForm('abc', '7'), 'a and b must be numbers');
 });
