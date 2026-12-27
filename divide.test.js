@@ -30,3 +30,8 @@ test('does not overflow when the quotient is very large', () => {
   assert.deepEqual(divide('1e307', '1'), { result: 1e307 });
   assert.deepEqual(divide('1e308', '0.1'), { error: 'a and b must be numbers' });
 });
+
+test('gives exact answers for decimals', () => {
+  assert.deepEqual(divide('0.3', '0.1'), { result: 3 });
+  assert.deepEqual(divide('1.005', '1'), { result: 1.01 });
+});

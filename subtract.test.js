@@ -11,3 +11,7 @@ test('refuses an input that is not a number', () => {
   assert.equal(subtract('2', 'x'), null);
   assert.equal(subtract('', '1'), null);
 });
+
+test('gives exact answers for decimals', () => {
+  assert.equal(subtract('0.3', '0.1'), 0.2);
+});
