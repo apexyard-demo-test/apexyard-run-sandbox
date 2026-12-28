@@ -104,3 +104,12 @@ test('divide form shows the error for division by zero', async () => {
 test('divide form shows the error for bad input', async () => {
   assert.equal(await submitDivideForm('x', '2'), 'a and b must be numbers');
 });
+
+test('page shows the decimal hint right under the add title', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  assert.match(html, /<h1>Add two numbers<\/h1>\s*<p id="decimal-hint">Decimals work too, like 1\.5!<\/p>\s*<form id="sum-form">/);
+});
+
+test('GET /api/sum adds decimals', async () => {
+  assert.deepEqual(await get('/api/sum?a=1.5&b=2.25'), { status: 200, body: { result: 3.75 } });
+});
