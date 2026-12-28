@@ -8,6 +8,12 @@ Set `WRITE_PROOF_API_URL` to point it at another server (the tests use a local o
 
 ## Result of the build run
 
-Not run. The real call was not sent in the build step, because that step's
-credential is limited to pushing the run branch. A person can run
-`node scripts/write-proof.mjs` once by hand and record the printed line here.
+The script ran once in the build step. It printed:
+
+```
+request failed
+```
+
+That means the request did not get an answer from GitHub (no HTTP status came back),
+so the build could not show whether an issue write is accepted or refused. The script
+was not run again.
