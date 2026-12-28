@@ -14,6 +14,7 @@
       <label for="b">Second number</label>
       <input id="b" name="b" inputmode="decimal" required>
       <button type="submit">Add</button>
+      <button type="reset">Clear</button>
     </form>
     <p id="result" role="status" aria-live="polite"></p>
     <h2>Divide two numbers</h2>
@@ -23,6 +24,7 @@
       <label for="db">Second number</label>
       <input id="db" name="b" inputmode="decimal" required>
       <button type="submit">Divide</button>
+      <button type="reset">Clear</button>
     </form>
     <p id="divide-result" role="status" aria-live="polite"></p>
   </main>
@@ -43,6 +45,15 @@
       const body = await response.json();
       document.getElementById('divide-result').textContent = response.ok ? `Result: ${body.result}` : body.error;
     });
+    // Clear empties only its own form's result; the native reset empties the boxes.
+    function clearOnReset(formId, resultId, firstInputId) {
+      document.getElementById(formId).addEventListener('reset', () => {
+        document.getElementById(resultId).textContent = '';
+        document.getElementById(firstInputId).focus();
+      });
+    }
+    clearOnReset('sum-form', 'result', 'a');
+    clearOnReset('divide-form', 'divide-result', 'da');
   </script>
 </body>
 </html>

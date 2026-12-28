@@ -104,3 +104,57 @@ test('divide form shows the error for division by zero', async () => {
 test('divide form shows the error for bad input', async () => {
   assert.equal(await submitDivideForm('x', '2'), 'a and b must be numbers');
 });
+
+// Loads the page script against stubs and returns the stubs and reset handlers.
+async function loadPage() {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const focused = [];
+  const elements = {};
+  const resets = {};
+  for (const id of ['a', 'b', 'da', 'db']) {
+    elements[id] = { value: '5', focus: () => focused.push(id) };
+  }
+  elements.result = { textContent: 'Result: 10' };
+  elements['divide-result'] = { textContent: 'Cannot divide by zero' };
+  for (const id of ['sum-form', 'divide-form']) {
+    elements[id] = {
+      addEventListener(type, handler) {
+        if (type === 'reset') resets[id] = handler;
+      },
+    };
+  }
+  vm.runInNewContext(script, {
+    document: { getElementById: (id) => elements[id] },
+    fetch,
+    encodeURIComponent,
+  });
+  return { elements, resets, focused };
+}
+
+test('page has a Clear reset button in both forms, after the main button', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  for (const [form, main] of [['sum-form', 'Add'], ['divide-form', 'Divide']]) {
+    const body = html.match(new RegExp(`<form id="${form}">([\\s\\S]*?)</form>`))[1];
+    assert.match(
+      body,
+      new RegExp(`<button type="submit">${main}</button>\\s*<button type="reset">Clear</button>`),
+    );
+  }
+});
+
+test('clearing the add form empties its result and leaves the divide result', async () => {
+  const { elements, resets, focused } = await loadPage();
+  resets['sum-form']();
+  assert.equal(elements.result.textContent, '');
+  assert.equal(elements['divide-result'].textContent, 'Cannot divide by zero');
+  assert.deepEqual(focused, ['a']);
+});
+
+test('clearing the divide form empties its result and leaves the add result', async () => {
+  const { elements, resets, focused } = await loadPage();
+  resets['divide-form']();
+  assert.equal(elements['divide-result'].textContent, '');
+  assert.equal(elements.result.textContent, 'Result: 10');
+  assert.deepEqual(focused, ['da']);
+});
