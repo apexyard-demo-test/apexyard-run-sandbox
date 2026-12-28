@@ -104,3 +104,47 @@ test('divide form shows the error for division by zero', async () => {
 test('divide form shows the error for bad input', async () => {
   assert.equal(await submitDivideForm('x', '2'), 'a and b must be numbers');
 });
+
+test('GET /api/sum says if a whole-number result is even or odd', async () => {
+  assert.deepEqual(await get('/api/sum?a=2&b=4'), { status: 200, body: { result: 6, parity: 'even' } });
+  assert.deepEqual(await get('/api/sum?a=2&b=3'), { status: 200, body: { result: 5, parity: 'odd' } });
+  assert.deepEqual(await get('/api/sum?a=-2&b=-3'), { status: 200, body: { result: -5, parity: 'odd' } });
+});
+
+test('GET /api/sum gives no parity for decimals or bad input', async () => {
+  assert.deepEqual(await get('/api/sum?a=1.5&b=2'), { status: 200, body: { result: 3.5 } });
+  assert.deepEqual(await get('/api/sum?a=x&b=2'), { status: 400, body: { error: 'a and b must be numbers' } });
+});
+
+async function submitSumForm(a, b) {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const elements = {
+    a: { value: a },
+    b: { value: b },
+    result: { textContent: '' },
+    parity: { textContent: 'old' },
+    'divide-form': { addEventListener() {} },
+  };
+  let onSubmit;
+  elements['sum-form'] = {
+    addEventListener(type, handler) {
+      if (type === 'submit') onSubmit = handler;
+    },
+  };
+  const context = {
+    document: { getElementById: (id) => elements[id] },
+    fetch: (path) => fetch(base + path),
+    encodeURIComponent,
+  };
+  vm.runInNewContext(script, context);
+  await onSubmit({ preventDefault() {} });
+  return { result: elements.result.textContent, parity: elements.parity.textContent };
+}
+
+test('sum form shows the even or odd line and clears it for decimals and errors', async () => {
+  assert.deepEqual(await submitSumForm('2', '4'), { result: 'Result: 6', parity: 'The result is even.' });
+  assert.deepEqual(await submitSumForm('2', '3'), { result: 'Result: 5', parity: 'The result is odd.' });
+  assert.deepEqual(await submitSumForm('1.5', '2'), { result: 'Result: 3.5', parity: '' });
+  assert.deepEqual(await submitSumForm('x', '2'), { result: 'a and b must be numbers', parity: '' });
+});

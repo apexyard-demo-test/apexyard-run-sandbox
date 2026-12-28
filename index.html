@@ -16,6 +16,7 @@
       <button type="submit">Add</button>
     </form>
     <p id="result" role="status" aria-live="polite"></p>
+    <p id="parity" role="status" aria-live="polite" style="font-size: 0.85em; color: #666;"></p>
     <h2>Divide two numbers</h2>
     <form id="divide-form">
       <label for="da">First number</label>
@@ -34,6 +35,8 @@
       const response = await fetch(`/api/sum?a=${a}&b=${b}`);
       const body = await response.json();
       document.getElementById('result').textContent = response.ok ? `Result: ${body.result}` : body.error;
+      document.getElementById('parity').textContent =
+        response.ok && body.parity ? `The result is ${body.parity}.` : '';
     });
     document.getElementById('divide-form').addEventListener('submit', async (event) => {
       event.preventDefault();
