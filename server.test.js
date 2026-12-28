@@ -76,6 +76,7 @@ async function submitDivideForm(a, b) {
     db: { value: b },
     'divide-result': { textContent: '' },
     'sum-form': { addEventListener() {} },
+    'copy-button': { addEventListener() {} },
   };
   let onSubmit;
   elements['divide-form'] = {
@@ -103,4 +104,69 @@ test('divide form shows the error for division by zero', async () => {
 
 test('divide form shows the error for bad input', async () => {
   assert.equal(await submitDivideForm('x', '2'), 'a and b must be numbers');
+});
+
+// Runs the page script with a stub clipboard and timers; submits the sum form.
+async function setupSumPage(a, b) {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const elements = {
+    a: { value: a },
+    b: { value: b },
+    result: { textContent: '' },
+    'copy-button': { hidden: true, textContent: 'Copy' },
+  };
+  const handlers = {};
+  elements['sum-form'] = { addEventListener: (type, fn) => { handlers.submit = fn; } };
+  elements['divide-form'] = { addEventListener() {} };
+  elements['copy-button'].addEventListener = (type, fn) => { handlers.click = fn; };
+  const copied = [];
+  const timers = [];
+  const context = {
+    document: { getElementById: (id) => elements[id] },
+    fetch: (path) => fetch(base + path),
+    encodeURIComponent,
+    navigator: { clipboard: { writeText: async (text) => { copied.push(text); } } },
+    setTimeout: (fn) => { timers.push(fn); return timers.length; },
+    clearTimeout() {},
+  };
+  vm.runInNewContext(script, context);
+  return { elements, handlers, copied, timers };
+}
+
+test('sum form shows the Copy button after a result', async () => {
+  const page = await setupSumPage('2', '3');
+  assert.equal(page.elements['copy-button'].hidden, true);
+  await page.handlers.submit({ preventDefault() {} });
+  assert.equal(page.elements['copy-button'].hidden, false);
+});
+
+test('Copy puts only the number on the clipboard and shows Copied, then Copy again', async () => {
+  const page = await setupSumPage('2', '3');
+  await page.handlers.submit({ preventDefault() {} });
+  await page.handlers.click();
+  assert.deepEqual(page.copied, ['5']);
+  assert.equal(page.elements['copy-button'].textContent, 'Copied');
+  page.timers[0]();
+  assert.equal(page.elements['copy-button'].textContent, 'Copy');
+});
+
+test('sum form hides the Copy button for an error result', async () => {
+  const page = await setupSumPage('x', '3');
+  await page.handlers.submit({ preventDefault() {} });
+  assert.equal(page.elements['copy-button'].hidden, true);
+  await page.handlers.click();
+  assert.deepEqual(page.copied, []);
+});
+
+test('the Copy button is a real button reachable by keyboard', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  assert.match(html, /<button type="button" id="copy-button" hidden>Copy<\/button>/);
+  assert.doesNotMatch(html, /id="copy-button"[^>]*tabindex="-1"/);
+});
+
+test('the divide form has no Copy button', async () => {
+  const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+  assert.equal(html.match(/id="copy-button"/g).length, 1);
+  assert.ok(html.indexOf('id="copy-button"') < html.indexOf('id="divide-form"'));
 });
