@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { sum } from './sum.js';
 import { subtract } from './subtract.js';
 import { divide } from './divide.js';
+import { multiply } from './multiply.js';
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -24,6 +25,12 @@ const server = createServer(async (req, res) => {
     const outcome = divide(url.searchParams.get('a') ?? '', url.searchParams.get('b') ?? '');
     res.writeHead('error' in outcome ? 400 : 200, { 'content-type': 'application/json' });
     res.end(JSON.stringify(outcome));
+    return;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/multiply') {
+    const result = multiply(url.searchParams.get('a') ?? '', url.searchParams.get('b') ?? '');
+    res.writeHead(result === null ? 400 : 200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(result === null ? { error: 'a and b must be numbers' } : { result }));
     return;
   }
   if (req.method === 'GET' && url.pathname === '/') {
