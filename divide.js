@@ -1,3 +1,5 @@
+import Big from 'big.js';
+
 /**
  * Divides a by b and rounds to at most 2 decimal places.
  * Returns { result } on success, or { error } when an input is not a finite
@@ -10,11 +12,11 @@ export function divide(a, b) {
     return { error: 'a and b must be numbers' };
   }
   if (y === 0) return { error: 'Cannot divide by zero' };
-  const q = x / y;
+  const exact = Big(x).div(Big(y));
+  const q = exact.toNumber();
   if (!Number.isFinite(q)) return { error: 'a and b must be numbers' };
-  // Above 2^52 every double is a whole number, so rounding is a no-op and
-  // multiplying by 100 could overflow to Infinity.
+  // Above 2^52 every double is a whole number, so rounding is a no-op.
   if (Math.abs(q) >= 2 ** 52) return { result: q };
-  const rounded = Math.round((q + Number.EPSILON) * 100) / 100;
+  const rounded = exact.round(2, Big.roundHalfUp).toNumber();
   return { result: rounded === 0 ? 0 : rounded };
 }
