@@ -31,7 +31,7 @@ Chosen: **one `npm test` job on `ubuntu-latest`**, because it gives the run PRs 
 
 ## Consequences
 
-- Each PR and each push to `main` runs the unit tests.
+- Each PR and each push to any branch runs the unit tests. Until 30 December 2026, a push started them only on `main`.
 - The workflow token has `contents: read` only.
 - No macOS runner is used.
 
