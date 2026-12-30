@@ -67,18 +67,38 @@ test('GET /api/divide with bad or empty input returns 400', async () => {
   assert.deepEqual(await get('/api/divide?a=2'), expected);
 });
 
+test('GET /api/multiply multiplies two numbers with status 200', async () => {
+  assert.deepEqual(await get('/api/multiply?a=6&b=7'), { status: 200, body: { result: 42 } });
+});
+
+test('GET /api/multiply with bad or empty input returns 400', async () => {
+  const expected = { status: 400, body: { error: 'a and b must be numbers' } };
+  assert.deepEqual(await get('/api/multiply?a=abc&b=7'), expected);
+  assert.deepEqual(await get('/api/multiply?a=&b=7'), expected);
+  assert.deepEqual(await get('/api/multiply?a=7'), expected);
+});
+
+test('GET /api/multiply with a product too large returns 400', async () => {
+  assert.deepEqual(await get('/api/multiply?a=1e308&b=10'), {
+    status: 400,
+    body: { error: 'a and b must be numbers' },
+  });
+});
+
 // Runs the inline page script against a stub document and the real server.
-async function submitDivideForm(a, b) {
+async function submitForm(formId, fields, resultId, a, b) {
   const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const elements = {
-    da: { value: a },
-    db: { value: b },
-    'divide-result': { textContent: '' },
+    [fields[0]]: { value: a },
+    [fields[1]]: { value: b },
+    [resultId]: { textContent: '' },
     'sum-form': { addEventListener() {} },
+    'divide-form': { addEventListener() {} },
+    'multiply-form': { addEventListener() {} },
   };
   let onSubmit;
-  elements['divide-form'] = {
+  elements[formId] = {
     addEventListener(type, handler) {
       if (type === 'submit') onSubmit = handler;
     },
@@ -90,8 +110,11 @@ async function submitDivideForm(a, b) {
   };
   vm.runInNewContext(script, context);
   await onSubmit({ preventDefault() {} });
-  return elements['divide-result'].textContent;
+  return elements[resultId].textContent;
 }
+
+const submitDivideForm = (a, b) => submitForm('divide-form', ['da', 'db'], 'divide-result', a, b);
+const submitMultiplyForm = (a, b) => submitForm('multiply-form', ['ma', 'mb'], 'multiply-result', a, b);
 
 test('divide form shows the result', async () => {
   assert.equal(await submitDivideForm('10', '4'), 'Result: 2.5');
@@ -103,4 +126,12 @@ test('divide form shows the error for division by zero', async () => {
 
 test('divide form shows the error for bad input', async () => {
   assert.equal(await submitDivideForm('x', '2'), 'a and b must be numbers');
+});
+
+test('multiply form shows the product', async () => {
+  assert.equal(await submitMultiplyForm('6', '7'), 'Result: 42');
+});
+
+test('multiply form shows the error for bad input', async () => {
+  assert.equal(await submitMultiplyForm('abc', '7'), 'a and b must be numbers');
 });
