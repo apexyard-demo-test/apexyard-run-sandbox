@@ -75,6 +75,7 @@ async function submitDivideForm(a, b) {
     da: { value: a },
     db: { value: b },
     'divide-result': { textContent: '' },
+    'divide-decimals': { textContent: 'stale' },
     'sum-form': { addEventListener() {} },
   };
   let onSubmit;
@@ -90,8 +91,11 @@ async function submitDivideForm(a, b) {
   };
   vm.runInNewContext(script, context);
   await onSubmit({ preventDefault() {} });
+  lastDecimals = elements['divide-decimals'].textContent;
   return elements['divide-result'].textContent;
 }
+
+let lastDecimals;
 
 test('divide form shows the result', async () => {
   assert.equal(await submitDivideForm('10', '4'), 'Result: 2.5');
@@ -103,4 +107,29 @@ test('divide form shows the error for division by zero', async () => {
 
 test('divide form shows the error for bad input', async () => {
   assert.equal(await submitDivideForm('x', '2'), 'a and b must be numbers');
+});
+
+test('divide form says 2 decimals for 10 / 3', async () => {
+  assert.equal(await submitDivideForm('10', '3'), 'Result: 3.33');
+  assert.equal(lastDecimals, '2 decimals');
+});
+
+test('divide form says 1 decimal in the singular', async () => {
+  await submitDivideForm('10', '4');
+  assert.equal(lastDecimals, '1 decimal');
+});
+
+test('divide form says 0 decimals for a whole number', async () => {
+  await submitDivideForm('10', '2');
+  assert.equal(lastDecimals, '0 decimals');
+});
+
+test('divide form says 0 decimals for a very large result', async () => {
+  await submitDivideForm('1e300', '1e-5');
+  assert.equal(lastDecimals, '0 decimals');
+});
+
+test('divide form clears the decimals line on an error', async () => {
+  await submitDivideForm('10', '0');
+  assert.equal(lastDecimals, '');
 });

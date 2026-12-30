@@ -24,9 +24,17 @@
       <input id="db" name="b" inputmode="decimal" required>
       <button type="submit">Divide</button>
     </form>
-    <p id="divide-result" role="status" aria-live="polite"></p>
+    <div role="status" aria-live="polite">
+      <p id="divide-result"></p>
+      <p id="divide-decimals" style="font-size: 0.8em; color: #333333;"></p>
+    </div>
   </main>
   <script>
+    function describeDecimals(value) {
+      const text = String(value);
+      const count = Number.isInteger(value) || text.includes('e') ? 0 : text.split('.')[1].length;
+      return count === 1 ? '1 decimal' : `${count} decimals`;
+    }
     document.getElementById('sum-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const a = encodeURIComponent(document.getElementById('a').value);
@@ -42,6 +50,7 @@
       const response = await fetch(`/api/divide?a=${a}&b=${b}`);
       const body = await response.json();
       document.getElementById('divide-result').textContent = response.ok ? `Result: ${body.result}` : body.error;
+      document.getElementById('divide-decimals').textContent = response.ok ? describeDecimals(body.result) : '';
     });
   </script>
 </body>
