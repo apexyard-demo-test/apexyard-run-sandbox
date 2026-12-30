@@ -15,7 +15,10 @@
       <input id="b" name="b" inputmode="decimal" required>
       <button type="submit">Add</button>
     </form>
-    <p id="result" role="status" aria-live="polite"></p>
+    <div class="result-row" style="display:flex;align-items:center;gap:0.5rem">
+      <p id="result" role="status" aria-live="polite"></p>
+      <button type="button" id="copy-button" hidden>Copy</button>
+    </div>
     <h2>Divide two numbers</h2>
     <form id="divide-form">
       <label for="da">First number</label>
@@ -34,6 +37,26 @@
       const response = await fetch(`/api/sum?a=${a}&b=${b}`);
       const body = await response.json();
       document.getElementById('result').textContent = response.ok ? `Result: ${body.result}` : body.error;
+      const copyButton = document.getElementById('copy-button');
+      clearTimeout(copyTimer);
+      copyButton.textContent = 'Copy';
+      copyButton.hidden = !response.ok;
+      lastSum = response.ok ? String(body.result) : null;
+    });
+    let lastSum = null;
+    let copyTimer;
+    document.getElementById('copy-button').addEventListener('click', async () => {
+      if (lastSum === null) return;
+      const copyButton = document.getElementById('copy-button');
+      try {
+        await navigator.clipboard.writeText(lastSum);
+      } catch {
+        copyButton.hidden = true;
+        return;
+      }
+      copyButton.textContent = 'Copied';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { copyButton.textContent = 'Copy'; }, 2000);
     });
     document.getElementById('divide-form').addEventListener('submit', async (event) => {
       event.preventDefault();
