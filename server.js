@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { sum } from './sum.js';
+import { parityOfSum } from './parity.js';
 import { subtract } from './subtract.js';
 import { divide } from './divide.js';
 
@@ -9,9 +10,12 @@ const port = Number(process.env.PORT ?? 3000);
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   if (req.method === 'GET' && url.pathname === '/api/sum') {
-    const result = sum(url.searchParams.get('a') ?? '', url.searchParams.get('b') ?? '');
+    const a = url.searchParams.get('a') ?? '';
+    const b = url.searchParams.get('b') ?? '';
+    const result = sum(a, b);
+    const parity = result === null ? null : parityOfSum(a, b);
     res.writeHead(result === null ? 400 : 200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(result === null ? { error: 'a and b must be numbers' } : { result }));
+    res.end(JSON.stringify(result === null ? { error: 'a and b must be numbers' } : parity ? { result, parity } : { result }));
     return;
   }
   if (req.method === 'GET' && url.pathname === '/api/subtract') {
