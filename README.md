@@ -2,6 +2,8 @@
 
 A small public test app for ApexYard hosted runs on staging. It holds no real data.
 
+Version: 0.1.0 (taken from `package.json`).
+
 - `npm start` serves the page on port 3000 (set `PORT` to change it).
 - `npm test` runs the unit tests.
 
