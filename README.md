@@ -19,7 +19,7 @@ The diagrams use the C4 model. The first shows the app in its surroundings. The 
 C4Context
   title Run sandbox - system context
   Person(user, "User", "Uses the calculator page")
-  System(app, "Run sandbox", "Small calculator app: sum, subtract and divide")
+  System(app, "Run sandbox", "Small calculator app: sum, subtract and divide calculations")
   Rel(user, app, "Uses", "HTTP")
 ```
 
@@ -28,7 +28,7 @@ C4Container
   title Run sandbox - containers
   Person(user, "User", "Uses the calculator page")
   System_Boundary(app, "Run sandbox") {
-    Container(page, "Calculator page", "HTML", "Sum, subtract and divide forms (index.html)")
+    Container(page, "Calculator page", "HTML", "Sum and divide forms (index.html)")
     Container(server, "Web server", "Node.js", "Serves the page at / and the calculation endpoints /api/sum, /api/subtract and /api/divide (server.js)")
   }
   Rel(user, page, "Uses")
